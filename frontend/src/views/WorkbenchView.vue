@@ -9,6 +9,15 @@
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
+        <button
+          v-if="meta.periodExport"
+          class="btn"
+          data-testid="open-period-export"
+          type="button"
+          @click="openPeriodExport"
+        >
+          导出账期明细
+        </button>
         <button class="btn" data-testid="export" type="button" @click="exportRows">
           导出{{ meta.name }}清单
         </button>
@@ -86,6 +95,34 @@
       </form>
     </div>
 
+    <div v-if="showPeriodExport" class="modal-backdrop" data-testid="period-export-modal">
+      <form class="modal" @submit.prevent="submitPeriodExport">
+        <h3>导出账期明细（生成工程对账核销单）</h3>
+        <label class="create-field">
+          <span>账期文件号</span>
+          <input v-model="periodExportForm.file_no" data-testid="period-file-no" placeholder="如 FN-348" required />
+        </label>
+        <label class="create-field">
+          <span>归属账期</span>
+          <input v-model="periodExportForm.period" data-testid="period-value" placeholder="YYYY-MM，按实际入账日期归期" required />
+        </label>
+        <label class="create-field">
+          <span>签领班组</span>
+          <input v-model="periodExportForm.team" data-testid="period-team" placeholder="选填，如 甲班组" />
+        </label>
+        <label class="create-field">
+          <span>抵扣结算</span>
+          <input v-model="periodExportForm.settlement" data-testid="period-settlement" placeholder="选填，缺省取到账行关联工程" />
+        </label>
+        <div class="page-actions">
+          <button class="btn" type="button" @click="showPeriodExport = false">取消</button>
+          <button class="btn primary" data-testid="submit-period-export" type="submit" :disabled="exportingPeriod">
+            {{ exportingPeriod ? '导出中…' : '确认导出' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -99,6 +136,7 @@ import { computed, onMounted, ref } from 'vue'
 import {
   createEntry,
   downloadEntries,
+  exportPeriodFile,
   listEntries,
   moduleMeta,
   runAction as applyAction,
@@ -115,6 +153,9 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const showPeriodExport = ref(false)
+const exportingPeriod = ref(false)
+const periodExportForm = ref({ file_no: '', period: '', team: '', settlement: '' })
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -148,6 +189,27 @@ function openCreate() {
   createValues.value = Object.fromEntries(meta.fields.map((field) => [field, '']))
   errorMessage.value = ''
   showCreate.value = true
+}
+
+function openPeriodExport() {
+  periodExportForm.value = { file_no: '', period: '', team: '', settlement: '' }
+  errorMessage.value = ''
+  showPeriodExport.value = true
+}
+
+async function submitPeriodExport() {
+  exportingPeriod.value = true
+  errorMessage.value = ''
+  try {
+    const result = await exportPeriodFile(periodExportForm.value)
+    if (!result.ok) throw new Error(result.message)
+    showPeriodExport.value = false
+    await reload()
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : '导出账期明细失败'
+  } finally {
+    exportingPeriod.value = false
+  }
 }
 
 async function submitCreate() {

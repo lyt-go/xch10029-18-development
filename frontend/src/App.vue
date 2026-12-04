@@ -35,6 +35,8 @@ const navItems = [
   { label: "专家评审", path: "/expert_review" },
   { label: "工程治理", path: "/engineering_treat" },
   { label: "资金拨付", path: "/fund_allocate" },
+  { label: "工程对账核销", path: "/fund_writeoff" },
+  { label: "银行补报更正", path: "/fund_correction" },
   { label: "无人机巡查", path: "/drone_survey" },
   { label: "卫星InSAR", path: "/satellite_insar" },
   { label: "科普宣传", path: "/public_education" },

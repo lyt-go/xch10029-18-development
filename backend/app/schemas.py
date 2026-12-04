@@ -29,3 +29,12 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class PeriodExportPayload(BaseModel):
+    """资金拨付"导出账期明细"办理参数：生成工程对账核销单。"""
+
+    file_no: str = Field(description="账期文件号，如 FN-348")
+    period: str = Field(description="归属账期 YYYY-MM，按实际入账日期归期")
+    team: str = Field(default="", description="签领班组")
+    settlement: str = Field(default="", description="抵扣结算，缺省取到账行关联工程")

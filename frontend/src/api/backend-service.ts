@@ -46,6 +46,19 @@ export async function runAction(
   return await response.json()
 }
 
+export async function exportPeriodFile(payload: {
+  file_no: string
+  period: string
+  team: string
+  settlement: string
+}): Promise<ActionResult> {
+  const response = await request('/api/fund_allocate/export-period', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return await response.json()
+}
+
 export async function downloadEntries(
   key: string,
   filters: Record<string, string> = {},

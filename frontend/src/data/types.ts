@@ -19,6 +19,8 @@ export type ModuleMeta = {
   actionTargets: Record<string, string>
   hold?: { action: string; source: string; match_field: string; source_status: string; message: string } | null
   metrics: string[]
+  /** 资金拨付专用：展示"导出账期明细"办理入口，生成工程对账核销单 */
+  periodExport?: boolean
 }
 
 export type PageResult = {
